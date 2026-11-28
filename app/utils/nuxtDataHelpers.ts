@@ -104,7 +104,7 @@ export function prependToNuxtDataListByPrefix<T extends { id: number }>(
   for (const key of keysWithPrefix(prefix)) {
     const cache = useNuxtData<T[]>(key);
     if (!cache.data.value) continue;
-    if (cache.data.value.some((i) => i.id === item.id)) continue;
+    if (cache.data.value.some((i) => i?.id === item?.id)) continue;
     cache.data.value = [item, ...cache.data.value];
   }
 }

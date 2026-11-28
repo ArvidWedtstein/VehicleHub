@@ -119,7 +119,7 @@ export const useExpenseForm = (
         location_accuracy: coordinates.value?.accuracy,
       };
 
-      if (isEdit.value && parsed.id) {
+      if (isEdit.value && parsed?.id) {
         await updateVehicleExpense(vehicleId, parsed.id, payload);
         isSubmitting.value = false;
         return;

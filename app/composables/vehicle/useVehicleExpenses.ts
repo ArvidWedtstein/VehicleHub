@@ -140,10 +140,12 @@ export async function createVehicleExpense(
     },
   });
 
-  prependToNuxtDataListByPrefix<Row>(
-    cacheKeys.expensesPrefix(toValue(vehicleId)),
-    expense,
-  );
+  if (expense) {
+    prependToNuxtDataListByPrefix<Row>(
+      cacheKeys.expensesPrefix(toValue(vehicleId)),
+      expense,
+    );
+  }
 
   return expense;
 }
