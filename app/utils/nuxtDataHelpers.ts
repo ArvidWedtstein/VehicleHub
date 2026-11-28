@@ -15,6 +15,8 @@ export const cacheKeys = {
   expenses: (vehicleId: number) => `vehicle-${vehicleId}_expenses`,
   expense: (vehicleId: number, id: number) =>
     `vehicle-${vehicleId}_expense-${id}`,
+  documentsFiltered: (vehicleId: number, filters: unknown) =>
+    `vehicle-${vehicleId}_documents?${hash(filters ?? [])}`,
   documents: (vehicleId: number) => `vehicle-${vehicleId}_documents`,
   document: (vehicleId: number, id: number) =>
     `vehicle-${vehicleId}_document-${id}`,
@@ -102,7 +104,7 @@ export function prependToNuxtDataListByPrefix<T extends { id: number }>(
   for (const key of keysWithPrefix(prefix)) {
     const cache = useNuxtData<T[]>(key);
     if (!cache.data.value) continue;
-    if (cache.data.value.some((i) => i.id === item.id)) continue;
+    if (cache.data.value.some((i) => i?.id === item?.id)) continue;
     cache.data.value = [item, ...cache.data.value];
   }
 }

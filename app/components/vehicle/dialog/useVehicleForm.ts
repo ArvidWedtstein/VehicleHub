@@ -112,7 +112,6 @@ export const useVehicleForm = () => {
 
   const resolveThumbnailUrl = (fullPath?: string) => {
     if (!fullPath) return undefined;
-    // Supabase `fullPath` is "<bucket>/<path>"
     const [bucket, ...rest] = fullPath.split("/");
     return useSupabaseClient()
       .storage.from(bucket!)

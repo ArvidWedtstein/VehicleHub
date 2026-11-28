@@ -25,6 +25,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
     .from("VehicleExpenses")
     .insert(expense)
     .eq("vehicle_id", vehicleId)
+    .select()
     .single();
 
   if (error)
