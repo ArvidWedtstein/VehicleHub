@@ -49,8 +49,9 @@ export default defineNuxtConfig({
     pageTransition: { name: "fade", mode: "out-in" },
   },
   routeRules: {
+    "/": { prerender: true },
     "/vehicles/": { appLayout: false, swr: true },
-    "/vehicles/:id/**": { appLayout: "vehicle", prerender: true },
+    "/vehicles/:id/**": { appLayout: "vehicle", swr: true },
   },
   imports: {
     dirs: ["~/composables", "~/composables/vehicle/**", "~/shared/schemas/**"],
@@ -62,7 +63,6 @@ export default defineNuxtConfig({
   },
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
-  test: true,
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
