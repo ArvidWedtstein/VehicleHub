@@ -46,8 +46,8 @@ export default defineNuxtConfig({
     pageTransition: { name: "fade", mode: "out-in" },
   },
   routeRules: {
-    "/vehicles/": { appLayout: false },
-    "/vehicles/:id/**": { appLayout: "vehicle" },
+    "/vehicles/": { appLayout: false, swr: true },
+    "/vehicles/:id/**": { appLayout: "vehicle", prerender: true },
   },
   imports: {
     dirs: ["~/composables", "~/composables/vehicle/**", "~/shared/schemas/**"],
