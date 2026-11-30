@@ -65,6 +65,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
     .select("*")
     .eq("id", created.id)
     .single();
+
   if (rowError)
     throw createError({ statusCode: 500, message: rowError.message });
 
