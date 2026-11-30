@@ -8,7 +8,7 @@ function requireEnv(key: string): string {
 
 export const supabaseAdmin = createClient(
   requireEnv("NUXT_PUBLIC_SUPABASE_URL"),
-  requireEnv("SUPABASE_SECRET_KEY"),
+  requireEnv("NUXT_SUPABASE_SECRET_KEY"),
 );
 
 const supabase = createClient(
