@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import type { ButtonProps } from "@nuxt/ui";
-import VehicleExpenseDialog from "~/components/vehicle/expense/dialog/VehicleExpenseDialog.vue";
 import type { Tables } from "~/types/supabase";
+
+const LazyVehicleExpenseDialog = defineAsyncComponent(
+  () => import("~/components/vehicle/expense/dialog/VehicleExpenseDialog.vue"),
+);
 
 useHead({
   title: "Expenses",
 });
 
-const overlay = useOverlay();
-const toast = useToast();
 const vehicleId = useRouteParam("id", { type: "number", required: true });
 
-const vehicleExpenseDialog = overlay.create(VehicleExpenseDialog);
+const overlay = useOverlay();
+
+let vehicleExpenseDialog: ReturnType<typeof overlay.create> | null = null;
+
 const filters = ref<Array<FilterOption<Tables<"VehicleExpenses">>>>([]);
 
 const {
@@ -55,35 +59,18 @@ const sortControl = reactive<{
   ],
 });
 
-const groupedExpenses = computed(() => {
-  const sorted = dynamicSort(
-    expenses.value,
-    sortControl.key,
-    sortControl.direction,
-  );
-
-  if (!sorted || !Array.isArray(sorted)) return [];
-
-  const enriched = sorted.map((expense) => ({
-    ...expense,
-    monthYear: formatDate(
-      expense.date,
-      sortControl.key === "date"
-        ? { year: "numeric", month: "long" }
-        : { year: "numeric" },
-    ),
-  }));
-
-  const grouped = Object.values(groupBy(enriched, "monthYear"));
-  return grouped;
-});
+const sortedExpenses = computed(() =>
+  dynamicSort(expenses.value, sortControl.key, sortControl.direction),
+);
 
 const setSortKey = (key: keyof Tables<"VehicleExpenses">) => {
   sortControl.key = key;
 };
 
-const handleCreateExpense = () =>
-  vehicleExpenseDialog.open({ vehicleId: vehicleId.value });
+const handleCreateExpense = () => {
+  vehicleExpenseDialog ??= overlay.create(LazyVehicleExpenseDialog);
+  vehicleExpenseDialog.open({ vehicleId });
+};
 
 const handleFilterApply = async (
   buildFilters: Ref<Array<FilterOption<Tables<"VehicleExpenses">>>>,
@@ -182,7 +169,7 @@ const emptyExpensesActions = computed<ButtonProps[]>(() => {
     </div>
 
     <LazyUEmpty
-      v-if="!expenses.length"
+      v-if="!sortedExpenses.length"
       title="No Expenses Found"
       description="It looks like you haven't added any expenses. Create one to get started."
       :actions="emptyExpensesActions"
@@ -191,7 +178,7 @@ const emptyExpensesActions = computed<ButtonProps[]>(() => {
     <UScrollArea
       ref="scrollArea"
       class="w-full min-h-0 h-[calc(100dvh-var(--ui-header-height)-9rem)]"
-      :items="expenses"
+      :items="sortedExpenses"
       :virtualize="{
         estimateSize: 92,
         skipMeasurement: true,

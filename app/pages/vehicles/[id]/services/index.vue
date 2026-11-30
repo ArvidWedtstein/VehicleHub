@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { ButtonProps } from "@nuxt/ui";
-import ServiceDialog from "~/components/vehicle/service/dialog/ServiceDialog.vue";
 import type { Tables } from "~/types/supabase";
+
+const LazyVehicleServiceDialog = defineAsyncComponent(
+  () => import("~/components/vehicle/service/dialog/ServiceDialog.vue"),
+);
 
 useHead({
   title: "Services",
@@ -26,7 +29,7 @@ const {
 const { can } = usePermission();
 
 const overlay = useOverlay();
-const vehicleServiceDialog = overlay.create(ServiceDialog);
+let vehicleServiceDialog: ReturnType<typeof overlay.create> | null = null;
 
 const handleServicesExport = (type: string) => {
   const columnsToExport: Array<keyof Tables<"vehicleservicelogs_with_items">> =
@@ -74,25 +77,9 @@ const sortControl = reactive<{
   ],
 });
 
-const groupedServices = computed(() => {
-  const filtered = services.value || [];
-
-  const sorted = dynamicSort(filtered, sortControl.key, sortControl.direction);
-
-  const enriched = sorted.map((service) => ({
-    ...service,
-    monthYear: formatDate(
-      service.date || "",
-      sortControl.key === "date"
-        ? { year: "numeric", month: "long" }
-        : { year: "numeric" },
-    ),
-  }));
-
-  const grouped = Object.values(groupBy(enriched, "monthYear"));
-
-  return grouped;
-});
+const sortedServices = computed(() =>
+  dynamicSort(services.value, sortControl.key, sortControl.direction),
+);
 
 const getServiceIcon = (
   serviceType?: Tables<"vehicleservicelogs_with_items">["type"] | null,
@@ -135,8 +122,10 @@ const setSortKey = (key: keyof Tables<"vehicleservicelogs_with_items">) => {
   sortControl.key = key;
 };
 
-const handleCreateService = async () =>
+const handleCreateService = async () => {
+  vehicleServiceDialog ??= overlay.create(LazyVehicleServiceDialog);
   vehicleServiceDialog.open({ vehicleId: vehicleId.value });
+};
 
 const handleFilterApply = async (
   buildFilters: Ref<
@@ -237,7 +226,7 @@ const emptyServicesActions = computed<ButtonProps[]>(() => {
     </div>
 
     <LazyUEmpty
-      v-if="!services.length"
+      v-if="!sortedServices.length"
       title="No services Found"
       description="It looks like you haven't added any services. Create one to get started."
       :actions="emptyServicesActions"
@@ -246,7 +235,7 @@ const emptyServicesActions = computed<ButtonProps[]>(() => {
     <UScrollArea
       ref="scrollArea"
       class="w-full min-h-0 flex-1 h-[calc(100dvh-var(--ui-header-height)-9rem)]"
-      :items="services"
+      :items="sortedServices"
       :virtualize="{
         estimateSize: 92,
         skipMeasurement: true,

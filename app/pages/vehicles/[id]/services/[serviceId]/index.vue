@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from "@nuxt/ui";
-import FilePreviewModal from "~/components/file/FilePreviewModal.vue";
-import ServiceDialog from "~/components/vehicle/service/dialog/ServiceDialog.vue";
 import { deleteVehicleDocument } from "~/composables/vehicle/useVehicleDocuments";
+
+const LazyVehicleServiceDialog = defineAsyncComponent(
+  () => import("~/components/vehicle/service/dialog/ServiceDialog.vue"),
+);
+const LazyFilePreviewModal = defineAsyncComponent(
+  () => import("~/components/file/FilePreviewModal.vue"),
+);
 
 useHead({
   title: "Service",
@@ -30,8 +35,8 @@ const toast = useToast();
 const overlay = useOverlay();
 const confirm = useConfirmDialog();
 
-const vehicleServiceDialog = overlay.create(ServiceDialog);
-const filePreviewDialog = overlay.create(FilePreviewModal);
+let vehicleServiceDialog: ReturnType<typeof overlay.create> | null = null;
+let filePreviewDialog: ReturnType<typeof overlay.create> | null = null;
 
 const serviceInsights = ref<
   | {
@@ -114,6 +119,7 @@ const handleFilePreview = async (file: File) => {
   if (!fileToPreview) return;
   if (!fileToPreview.file_path) return;
 
+  filePreviewDialog ??= overlay.create(LazyFilePreviewModal);
   filePreviewDialog.open({
     bucket: "VehicleDocuments",
     path: fileToPreview.file_path,
@@ -207,6 +213,7 @@ const generateFileGridActions = (file: File) => {
 const handleEditService = () => {
   if (!vehicleId.value) return;
 
+  vehicleServiceDialog ??= overlay.create(LazyVehicleServiceDialog);
   vehicleServiceDialog.open({
     vehicleId: vehicleId.value,
     serviceId: serviceId.value,
