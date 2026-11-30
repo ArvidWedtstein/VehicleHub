@@ -9,7 +9,7 @@ export const test = base.extend<{ authenticatedPage: Page }>({
 
     console.log("Authenticated session:", session);
 
-    const storageKey = `sb-${new URL(process.env.SUPANUXT_PUBLIC_SUPABASE_URL!).hostname.split(".")[0]}-auth-token`;
+    const storageKey = `sb-${new URL(process.env.NUXT_PUBLIC_SUPABASE_URL!).hostname.split(".")[0]}-auth-token`;
     const sessionValue = JSON.stringify(session);
     const domain = new URL(
       process.env.NUXT_PUBLIC_BASE_URL ?? "http://localhost:3000",
