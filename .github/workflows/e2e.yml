@@ -43,6 +43,7 @@ jobs:
           CI: true
           NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
           NUXT_PUBLIC_SUPABASE_KEY: ${{ secrets.NUXT_PUBLIC_SUPABASE_KEY }}
+          NUXT_SUPABASE_SECRET_KEY: ${{ secrets.NUXT_SUPABASE_SECRET_KEY }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_REF_ID }}
 
       - name: Upload Playwright report
