@@ -1,13 +1,15 @@
 export default defineNuxtRouteMiddleware(async (to) => {
+  if (to.meta.auth === false || to.path === "/login") return;
+
   const user = useSupabaseUser();
+  if (user.value) return;
 
-  if (to.meta.auth === false) return;
+  const supabase = useSupabaseClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
 
-  if (user.value === undefined) {
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-
-  if (!user.value && to.path !== "/login") {
+  if (!session?.user) {
     return navigateTo("/login");
   }
 });

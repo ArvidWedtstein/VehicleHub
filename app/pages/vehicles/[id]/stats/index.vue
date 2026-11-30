@@ -40,16 +40,16 @@ const items: SplitterItem[] = [
       orientation="horizontal"
     >
       <template #expenses>
-        <VehicleStatsExpensesCard />
+        <LazyVehicleStatsExpensesCard hydrateOnVisible />
       </template>
       <template #services>
-        <VehicleStatsServicesCard />
+        <LazyVehicleStatsServicesCard hydrateOnVisible />
       </template>
     </USplitter>
 
     <template v-else>
-      <VehicleStatsExpensesCard class="col-span-full" />
-      <VehicleStatsServicesCard class="col-span-full" />
+      <LazyVehicleStatsExpensesCard class="col-span-full" hydrateOnVisible />
+      <LazyVehicleStatsServicesCard class="col-span-full" hydrateOnVisible />
     </template>
   </UPageGrid>
 </template>

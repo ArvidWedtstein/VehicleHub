@@ -2,12 +2,14 @@ export default defineNuxtPlugin((nuxtApp) => {
   const router = useRouter();
   const user = useSupabaseUser();
   const STORAGE_KEY = "last_route";
+  const SKIP_ROUTES = ["/login", "/auth"];
 
-  const SKIP_ROUTES = ["/login"];
+  const isSkipped = (path: string) =>
+    SKIP_ROUTES.some((r) => path.startsWith(r));
 
   const startTracking = () => {
     router.afterEach((to) => {
-      if (!SKIP_ROUTES.some((r) => to.path.startsWith(r)) || to.meta?.auth) {
+      if (!isSkipped(to.path)) {
         localStorage.setItem(STORAGE_KEY, to.fullPath);
       }
     });
@@ -18,21 +20,17 @@ export default defineNuxtPlugin((nuxtApp) => {
     const current = router.currentRoute.value.fullPath;
 
     if (!user.value) {
-      console.info("No user logged in, not restoring route");
       return;
     }
 
     if (SKIP_ROUTES.some((r) => current.startsWith(r))) {
-      console.info("Current route is in skip list, not restoring:", current);
       return;
     }
 
     const isReturning = !sessionStorage.getItem("alive");
     sessionStorage.setItem("alive", "1");
-    console.log("redirect", isReturning, { saved, current });
 
-    if (isReturning && saved && saved !== current) {
-      console.info("Restoring last route:", saved);
+    if (isReturning && saved && saved !== current && !isSkipped(saved)) {
       await router.replace(saved);
     }
 

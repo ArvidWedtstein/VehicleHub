@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
   layout: "vehicle",
-  //redirect: (route) => `/vehicles/${route.params.id}/expenses`,
+  middleware: "vehicle-desktop-redirect",
 });
 </script>
 <template>

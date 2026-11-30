@@ -118,7 +118,7 @@ const expensesData = computed(() => {
       variant="soft"
       class="w-full min-h-full"
     >
-      <div class="flex justify-baseline items-center gap-2">
+      <div class="flex justify-baseline items-center gap-2 flex-wrap">
         <UTabs
           v-model="chartSettings.selectedType"
           :items="chartSettings.typesOptions"

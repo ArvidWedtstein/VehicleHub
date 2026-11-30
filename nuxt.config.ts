@@ -2,6 +2,9 @@
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
+  experimental: {
+    payloadExtraction: false,
+  },
   app: {
     baseURL: "/",
     head: {
@@ -46,6 +49,7 @@ export default defineNuxtConfig({
     pageTransition: { name: "fade", mode: "out-in" },
   },
   routeRules: {
+    "/": { prerender: true },
     "/vehicles/": { appLayout: false },
     "/vehicles/:id/**": { appLayout: "vehicle" },
   },
@@ -59,7 +63,6 @@ export default defineNuxtConfig({
   },
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
-  test: true,
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {

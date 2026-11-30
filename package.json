@@ -15,6 +15,7 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
+    "analyze": "nuxt analyze --prerender",
     "update-types": "npx supabase gen types --lang=typescript --project-id \"akhxphgocxpyoofvdqwi\" > app/types/supabase.ts && node --experimental-strip-types scripts/fix-supabase-types.ts"
   },
   "dependencies": {

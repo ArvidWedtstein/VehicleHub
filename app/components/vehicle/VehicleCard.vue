@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import VehicleDialog from "~/components/vehicle/dialog/VehicleDialog.vue";
-import VehicleShareDialog from "./share/VehicleShareDialog.vue";
 import type { DropdownMenuItem } from "@nuxt/ui";
 
+const LazyVehicleDialog = defineAsyncComponent(
+  () => import("~/components/vehicle/dialog/VehicleDialog.vue"),
+);
+const LazyVehicleShareDialog = defineAsyncComponent(
+  () => import("./share/VehicleShareDialog.vue"),
+);
+
 const changelogDrawerRef = useTemplateRef("changelogDrawerRef");
+const isChangelogMounted = ref(false);
 
 const vehicleId = useRouteParam("id", { type: "number", required: true });
 const { data: vehicle } = useVehicle(vehicleId.value);
@@ -21,21 +27,24 @@ const currentVehicleOwner = computed(() => {
 
 const overlay = useOverlay();
 
-const vehicleModal = overlay.create(VehicleDialog);
-const vehicleShareModal = overlay.create(VehicleShareDialog);
+let vehicleModal: ReturnType<typeof overlay.create> | null = null;
+let vehicleShareModal: ReturnType<typeof overlay.create> | null = null;
 
 const editVehicle = () => {
   if (!vehicleId.value) return;
-
+  vehicleModal ??= overlay.create(LazyVehicleDialog);
   vehicleModal.open({ vehicleId: vehicleId.value });
 };
 
 const openShareVehicleDialog = async () => {
   if (!vehicleId.value) return;
+  vehicleShareModal ??= overlay.create(LazyVehicleShareDialog);
   vehicleShareModal?.open({ vehicleId: vehicleId.value });
 };
 
-const openChangelogDrawer = () => {
+const openChangelogDrawer = async () => {
+  isChangelogMounted.value = true;
+  await nextTick();
   changelogDrawerRef.value?.open();
 };
 
@@ -79,7 +88,8 @@ const vehicleMenuItems: DropdownMenuItem[] = [
         </div>
 
         <div class="flex justify-end items-center gap-1">
-          <VehicleChangelogDrawer
+          <LazyVehicleChangelogDrawer
+            v-if="isChangelogMounted"
             ref="changelogDrawerRef"
             :vehicleId="vehicle.id"
           />
@@ -169,12 +179,12 @@ const vehicleMenuItems: DropdownMenuItem[] = [
     <template #default v-if="vehicle.thumbnail">
       <picture>
         <source
-          :srcset="`https://akhxphgocxpyoofvdqwi.supabase.co/storage/v1/object/public/${vehicle.thumbnail}?Quality=20&width=400&height=200&resize=contain`"
+          :srcset="`https://akhxphgocxpyoofvdqwi.supabase.co/storage/v1/object/public/${vehicle.thumbnail}?quality=20&width=400&height=200&resize=contain`"
           media="(orientation: portrait)"
         />
         <img
           class="object-cover rounded-md w-full max-h-64"
-          :src="`https://akhxphgocxpyoofvdqwi.supabase.co/storage/v1/object/public/${vehicle.thumbnail}?Quality=20&width=650&height=260&resize=contain`"
+          :src="`https://akhxphgocxpyoofvdqwi.supabase.co/storage/v1/object/public/${vehicle.thumbnail}?quality=20&width=650&height=260&resize=contain`"
           alt="Car"
           fetchpriority="high"
           height="260"

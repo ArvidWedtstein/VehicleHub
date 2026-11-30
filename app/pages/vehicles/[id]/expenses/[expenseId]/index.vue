@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import VehicleExpenseDialog from "~/components/vehicle/expense/dialog/VehicleExpenseDialog.vue";
-import type { Database } from "~/types/supabase";
-import type { QueryData } from "@supabase/supabase-js";
+const LazyVehicleExpenseDialog = defineAsyncComponent(
+  () => import("~/components/vehicle/expense/dialog/VehicleExpenseDialog.vue"),
+);
 
 useHead({
   title: "Expense",
@@ -36,12 +36,14 @@ const overlay = useOverlay();
 const toast = useToast();
 const confirm = useConfirmDialog();
 
-const vehicleExpenseDialog = overlay.create(VehicleExpenseDialog);
+let vehicleExpenseDialog: ReturnType<typeof overlay.create> | null = null;
 
 const { data: createdBy } = useProfile(expense.value?.createdby_id);
 
 const handleEditExpense = () => {
   if (!vehicleId.value) return;
+
+  vehicleExpenseDialog ??= overlay.create(LazyVehicleExpenseDialog);
 
   vehicleExpenseDialog.open({
     vehicleId: vehicleId.value,

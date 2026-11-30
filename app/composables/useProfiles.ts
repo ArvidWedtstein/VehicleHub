@@ -4,6 +4,7 @@ export function useProfiles() {
   return useFetch<Tables<"Profiles">[]>("/api/profiles", {
     key: "profiles",
     default: () => [],
+    lazy: true,
   });
 }
 
@@ -15,6 +16,7 @@ export const useProfile = (
   return useFetch<Tables<"Profiles">>(`/api/profiles/${profileId.value}`, {
     key: () => `profile-${profileId.value}`,
     immediate: !!profileId.value,
+    lazy: true,
     watch: [() => profileId],
   });
 };
