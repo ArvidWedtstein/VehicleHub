@@ -61,6 +61,8 @@ test.describe("Expense Dialog", () => {
     const dialog = await openExpenseDialog(page, testInfo);
     await expect(dialog.getByTestId("vehicle-expense-form")).toBeVisible();
 
+    const amount = dialog.getByLabel("Amount");
+    await expect(amount).toBeEditable();
     await dialog.getByLabel("Amount").fill("100");
     await dialog.getByLabel("Cost").fill(expenseCost.toString());
 
