@@ -45,6 +45,9 @@ jobs:
           NUXT_PUBLIC_SUPABASE_KEY: ${{ secrets.NUXT_PUBLIC_SUPABASE_KEY }}
           NUXT_SUPABASE_SECRET_KEY: ${{ secrets.NUXT_SUPABASE_SECRET_KEY }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_REF_ID }}
+          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+          TEST_USER_ID: ${{ secrets.TEST_USER_ID }}
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4
