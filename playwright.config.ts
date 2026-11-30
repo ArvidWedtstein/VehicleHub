@@ -20,18 +20,19 @@ export default defineConfig<ConfigOptions>({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: process.env.PLAYWRIGHT_BASE_URL
-    ? undefined
-    : {
-        command: "npx nuxt dev",
-        url: "http://localhost:3000",
-        reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
-        env: {
-          PLAYWRIGHT: "true",
-          ...process.env,
+  webServer:
+    process.env.PLAYWRIGHT_BASE_URL && !process.env.CI
+      ? undefined
+      : {
+          command: process.env.CI ? "npm run preview" : "npx nuxt dev",
+          url: "http://localhost:3000",
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+          env: {
+            PLAYWRIGHT: "true",
+            ...process.env,
+          },
+          stdout: "pipe",
+          stderr: "pipe",
         },
-        stdout: "pipe",
-        stderr: "pipe",
-      },
 });
