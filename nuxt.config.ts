@@ -50,8 +50,8 @@ export default defineNuxtConfig({
   },
   routeRules: {
     "/": { prerender: true },
-    "/vehicles/": { appLayout: false, swr: true },
-    "/vehicles/:id/**": { appLayout: "vehicle", swr: true },
+    "/vehicles/": { appLayout: false },
+    "/vehicles/:id/**": { appLayout: "vehicle" },
   },
   imports: {
     dirs: ["~/composables", "~/composables/vehicle/**", "~/shared/schemas/**"],

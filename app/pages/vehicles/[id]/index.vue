@@ -1,6 +1,5 @@
 <script setup lang="ts">
 definePageMeta({
-  auth: true,
   layout: "vehicle",
   middleware: "vehicle-desktop-redirect",
 });
