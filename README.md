@@ -13,7 +13,7 @@
 
 [![Created][repocreated-shield]][repo-url]
 [![Commit Diff][commitdiff-shield]][repo-url]
-[![Netlify][netlify-shield]][repo-url]
+[![Netlify][netlify-shield]][netlify-url]
 [![Update database types][workflow-shield]][workflow-url]
 
 </div>
@@ -199,7 +199,7 @@ Nothing to acknowledge yet :D
 [workflow-url]: https://github.com/ArvidWedtstein/VehicleHub/actions/workflows/update-types.yml
 [contributors-shield]: https://img.shields.io/github/contributors/ArvidWedtstein/VehicleHub.svg?style=for-the-badge
 [contributors-url]: https://github.com/ArvidWedtstein/VehicleHub/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/ArvidWedtstein/VehicleHub.svg?style=for-the-badge&label=Gafflar (Forks)
+[forks-shield]: https://img.shields.io/github/forks/ArvidWedtstein/VehicleHub.svg?style=for-the-badge&label=Gafflar "Forks"
 [forks-url]: https://github.com/ArvidWedtstein/VehicleHub/network/members
 [stars-shield]: https://img.shields.io/github/stars/ArvidWedtstein/VehicleHub.svg?style=for-the-badge
 [stars-url]: https://github.com/ArvidWedtstein/VehicleHub/stargazers
@@ -211,6 +211,7 @@ Nothing to acknowledge yet :D
 [license-url]: https://github.com/ArvidWedtstein/VehicleHub/blob/prod/LICENSE.txt
 [languages-shield]: https://img.shields.io/github/languages/count/ArvidWedtstein/VehicleHub?style=for-the-badge
 [netlify-shield]: https://img.shields.io/netlify/5cd928d0-c022-438d-a367-029a608d8263?logo=netlify&label=Netlify
+[netlify-url]: https://app.netlify.com/projects/vehicleshub/deploys
 [vue.js]: https://shields.io/badge/vue-black?logo=vue&style=for-the-badge
 [vue-url]: https://vuejs.org/
 [supabase]: https://shields.io/badge/supabase-black?logo=supabase&style=for-the-badge
