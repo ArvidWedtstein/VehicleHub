@@ -12,7 +12,7 @@ test.describe("Expense Dialog", () => {
     expenseCost = Date.now() + Math.floor(Math.random() * 1000);
 
     page.on("pageerror", (err) => console.error("HYDRATION/PAGE ERROR:", err));
-    await page.goto(EXPENSES_URL);
+    await page.goto(EXPENSES_URL, { waitUntil: "networkidle" });
     await expect(page).toHaveTitle(/Expenses/);
   });
 
@@ -30,35 +30,19 @@ test.describe("Expense Dialog", () => {
   });
 
   async function openExpenseDialog(page: Page, testInfo: TestInfo) {
-    try {
-      page.on("pageerror", (err) => console.error("PAGE ERROR:", err));
-      page.on("console", (msg) => {
-        if (msg.type() === "error") console.error("CONSOLE ERROR:", msg.text());
-      });
+    page.on("pageerror", (err) => console.error("PAGE ERROR:", err));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") console.error("CONSOLE ERROR:", msg.text());
+    });
 
-      const videoPath = testInfo.outputPath("open-expense-dialog.webm");
-      await page.screencast.start({ path: videoPath });
-      await page.screencast.showChapter(testInfo.title);
-      await page.screencast.showActions();
+    const addExpenseButton = page.getByTestId("add-expense");
+    const dialog = page.getByRole("dialog");
 
-      const addExpenseButton = page.getByTestId("add-expense");
-      const dialog = page.getByRole("dialog");
+    await expect(addExpenseButton).toBeVisible({ timeout: 10_000 });
+    await addExpenseButton.click();
+    await expect(dialog).toBeVisible({ timeout: 15_000 });
 
-      await expect(addExpenseButton).toBeVisible({ timeout: 10000 });
-
-      await expect(async () => {
-        if (!(await dialog.isVisible())) {
-          await addExpenseButton.click();
-        }
-        await expect(dialog).toBeVisible({ timeout: 2_000 });
-      }).toPass({ timeout: 15_000 });
-
-      await page.screencast.stop();
-      return dialog;
-    } catch (err) {
-      await page.screencast.stop();
-      throw err;
-    }
+    return dialog;
   }
 
   test("shows validation errors on empty submit", async ({
