@@ -2,6 +2,9 @@
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
+  experimental: {
+    payloadExtraction: false,
+  },
   app: {
     baseURL: "/",
     head: {
