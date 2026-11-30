@@ -11,6 +11,7 @@ test.describe("Expense Dialog", () => {
   test.beforeEach(async ({ authenticatedPage: page }) => {
     expenseCost = Date.now() + Math.floor(Math.random() * 1000);
 
+    page.on("pageerror", (err) => console.error("HYDRATION/PAGE ERROR:", err));
     await page.goto(EXPENSES_URL);
     await expect(page).toHaveTitle(/Expenses/);
   });
@@ -37,7 +38,7 @@ test.describe("Expense Dialog", () => {
 
       const videoPath = testInfo.outputPath("open-expense-dialog.webm");
       await page.screencast.start({ path: videoPath });
-      await page.screencast.showChapter("Expense");
+      await page.screencast.showChapter(testInfo.title);
       await page.screencast.showActions();
 
       const addExpenseButton = page.getByTestId("add-expense");
