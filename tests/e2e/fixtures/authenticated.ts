@@ -7,8 +7,6 @@ export const test = base.extend<{ authenticatedPage: Page }>({
   authenticatedPage: async ({ page }, use) => {
     const session = await getTestSession();
 
-    console.log("Authenticated session:", session);
-
     const storageKey = `sb-${new URL(process.env.NUXT_PUBLIC_SUPABASE_URL!).hostname.split(".")[0]}-auth-token`;
     const sessionValue = JSON.stringify(session);
     const domain = new URL(
