@@ -2,10 +2,6 @@
 import type { ButtonProps } from "@nuxt/ui";
 import type { Tables } from "~/types/supabase";
 
-const LazyVehicleExpenseDialog = defineAsyncComponent(
-  () => import("~/components/vehicle/expense/dialog/VehicleExpenseDialog.vue"),
-);
-
 useHead({
   title: "Expenses",
 });

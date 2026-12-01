@@ -61,14 +61,51 @@ test.describe("Expense Dialog", () => {
     const dialog = await openExpenseDialog(page, testInfo);
     await expect(dialog.getByTestId("vehicle-expense-form")).toBeVisible();
 
-    const amount = dialog.getByLabel("Amount");
+    const amountTestData = 50;
+    const amount = dialog.getByTestId("amount");
     await expect(amount).toBeEditable();
-    await dialog.getByLabel("Amount").fill("100");
-    await dialog.getByLabel("Cost").fill(expenseCost.toString());
+    await amount.fill(amountTestData.toString());
+    await amount.blur();
 
-    await dialog.getByRole("button", { name: "Create" }).click();
+    const cost = dialog.getByTestId("cost");
+    await expect(cost).toBeEditable();
+    await cost.fill(expenseCost.toString());
+    await cost.blur();
 
-    await expect(page.getByText("Successfully created expense")).toBeVisible();
+    const notesTestData = "Test expense";
+    const notes = dialog.getByLabel("Notes");
+    await expect(notes).toBeEditable();
+    await notes.fill(notesTestData);
+    await notes.blur();
+
+    const createExpensePromise = page.waitForResponse(
+      (response) =>
+        response.url().includes(`/api/vehicles/${TEST_VEHICLE_ID}/expenses`) &&
+        response.request().method() === "POST",
+    );
+
+    const createButton = dialog.getByRole("button", { name: "Create" });
+    await expect(createButton).toBeEnabled();
+    await createButton.click();
+
+    const response = await createExpensePromise;
+    expect(response.ok()).toBe(true);
+
+    const responseBody = await response.json();
+    expect(responseBody).toMatchObject({
+      id: expect.any(Number),
+      vehicle_id: TEST_VEHICLE_ID,
+      cost: expenseCost,
+      unit: "liter",
+      currency: expect.any(String),
+      date: expect.any(String),
+      mileage: expect.any(Number),
+      amount: amountTestData,
+      notes: notesTestData,
+    });
+
+    expect(responseBody.id).toBeDefined();
+
     await expect(dialog).toBeHidden();
   });
 });
