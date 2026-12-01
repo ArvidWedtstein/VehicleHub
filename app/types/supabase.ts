@@ -16,7 +16,7 @@ export type Database = {
     Tables: {
       Changelog: {
         Row: {
-          changes: Json
+          changes: NonNullable<Json>
           created_at: string
           createdby_id: string | null
           id: number
@@ -25,8 +25,9 @@ export type Database = {
           table_name: string
           vehicle_id: number | null
         }
+        ComputedFields: never
         Insert: {
-          changes: Json
+          changes: NonNullable<Json>
           created_at?: string
           createdby_id?: string | null
           id?: number
@@ -36,7 +37,7 @@ export type Database = {
           vehicle_id?: number | null
         }
         Update: {
-          changes?: Json
+          changes?: NonNullable<Json>
           created_at?: string
           createdby_id?: string | null
           id?: number
@@ -63,6 +64,7 @@ export type Database = {
           id: number
           per_eur: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency: string
@@ -89,6 +91,7 @@ export type Database = {
           role_id: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string | null
@@ -123,6 +126,7 @@ export type Database = {
           id: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -141,17 +145,18 @@ export type Database = {
           createdby_id: string | null
           delete: boolean | null
           id: number
-          insert: boolean | null
+          insert: boolean
           role_id: number
           table_name: string
           update: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           createdby_id?: string | null
           delete?: boolean | null
           id?: number
-          insert?: boolean | null
+          insert?: boolean
           role_id: number
           table_name: string
           update?: boolean | null
@@ -161,7 +166,7 @@ export type Database = {
           createdby_id?: string | null
           delete?: boolean | null
           id?: number
-          insert?: boolean | null
+          insert?: boolean
           role_id?: number
           table_name?: string
           update?: boolean | null
@@ -187,6 +192,7 @@ export type Database = {
           type: string | null
           vehicle_id: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_path: string
@@ -251,6 +257,7 @@ export type Database = {
           unit: string | null
           vehicle_id: number
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           cost?: number | null
@@ -265,7 +272,7 @@ export type Database = {
           longitude?: number | null
           mileage?: number | null
           notes?: string | null
-          price_per_unit?: number | null
+          price_per_unit?: never
           type?: string | null
           unit?: string | null
           vehicle_id: number
@@ -284,7 +291,7 @@ export type Database = {
           longitude?: number | null
           mileage?: number | null
           notes?: string | null
-          price_per_unit?: number | null
+          price_per_unit?: never
           type?: string | null
           unit?: string | null
           vehicle_id?: number
@@ -307,6 +314,7 @@ export type Database = {
           name: string
           sort_order: number | null
         }
+        ComputedFields: never
         Insert: {
           codes?: string[] | null
           created_at?: string
@@ -351,6 +359,7 @@ export type Database = {
           vehicle_identification_number: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           body_type?: string | null
           color?: string | null
@@ -370,7 +379,7 @@ export type Database = {
           model?: string | null
           model_year?: number | null
           owner_user_id?: string | null
-          search_column?: unknown
+          search_column?: never
           thumbnail?: string | null
           transmission_gears?: number | null
           transmission_type?: string | null
@@ -397,7 +406,7 @@ export type Database = {
           model?: string | null
           model_year?: number | null
           owner_user_id?: string | null
-          search_column?: unknown
+          search_column?: never
           thumbnail?: string | null
           transmission_gears?: number | null
           transmission_type?: string | null
@@ -429,6 +438,7 @@ export type Database = {
           type: string
           vehicle_id: number
         }
+        ComputedFields: never
         Insert: {
           cost?: number | null
           created_at?: string
@@ -474,6 +484,7 @@ export type Database = {
           quantity: number | null
           service_log_id: number
         }
+        ComputedFields: never
         Insert: {
           cost?: number | null
           created_at?: string
@@ -517,6 +528,7 @@ export type Database = {
           user_id: string
           vehicle_id: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           createdby_id?: string | null
@@ -567,6 +579,7 @@ export type Database = {
           table_name: string
           vehicle_id: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "Changelog_vehicle_id_fkey"
@@ -601,6 +614,7 @@ export type Database = {
           unit: string | null
           vehicle_id: number
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "VehicleExpenses_vehicle_id_fkey"
@@ -628,6 +642,7 @@ export type Database = {
           type: string
           vehicle_id: number
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -669,7 +684,7 @@ export type Database = {
         Returns: number
       }
       get_currencies: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           currency: string
         }[]
