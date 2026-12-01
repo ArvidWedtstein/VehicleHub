@@ -1,6 +1,6 @@
 import { expect, Page, TestInfo } from "@playwright/test";
 import { test } from "./fixtures/authenticated";
-import { getTestSession, supabaseAdmin } from "../auth";
+import { getTestSession, supabaseUser } from "../auth";
 
 const TEST_VEHICLE_ID = 9;
 const EXPENSES_URL = `/vehicles/${TEST_VEHICLE_ID}/expenses`;
@@ -17,7 +17,7 @@ test.describe("Expense Dialog", () => {
   });
 
   test.afterEach(async () => {
-    const { error } = await supabaseAdmin
+    const { error } = await supabaseUser
       .from("VehicleExpenses")
       .delete()
       .eq("vehicle_id", TEST_VEHICLE_ID)

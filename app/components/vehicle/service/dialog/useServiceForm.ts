@@ -34,13 +34,16 @@ export type ServiceSchema = z.output<typeof serviceSchema>;
 
 export type ServiceItemSchema = z.output<typeof serviceItemSchema>;
 
-export const useServiceForm = () => {
+export const useServiceForm = (
+  vehicleId: Tables<"VehicleServiceLogs">["vehicle_id"],
+  serviceId?: TablesUpdate<"VehicleServiceLogs">["id"],
+) => {
   const service = ref<ServiceSchema>(
     serviceSchema.parse({
       notes: null,
       mileage: null,
       provider: null,
-      vehicleId: null,
+      vehicle_id: vehicleId,
     }),
   );
 
@@ -57,10 +60,13 @@ export const useServiceForm = () => {
 
   const vehicle = ref<Partial<Tables<"Vehicles">>>();
 
-  const initialize = async (
-    vehicleId: Tables<"VehicleServiceLogs">["vehicle_id"],
-    serviceId?: TablesUpdate<"VehicleServiceLogs">["id"],
-  ) => {
+  const initialize = async () => {
+    console.log(
+      "Initializing service form with vehicleId:",
+      vehicleId,
+      "serviceId:",
+      serviceId,
+    );
     const { data: vehicleData } = await useVehicle(vehicleId);
     vehicle.value = vehicleData.value;
 

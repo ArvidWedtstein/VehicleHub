@@ -40,12 +40,12 @@ const {
   isEdit,
   initialize,
   save,
-} = useServiceForm();
+} = useServiceForm(vehicleId, serviceId);
 
 const toast = useToast();
 
 const onOpen = () => {
-  initialize(vehicleId, serviceId);
+  initialize();
 };
 
 const onFormSubmit = async () => {
@@ -74,7 +74,8 @@ const onFormSubmit = async () => {
   >
     <template #body>
       <UForm
-        id="serviceForm"
+        id="vehicle-service-form"
+        data-testid="vehicle-service-form"
         :schema="serviceSchema"
         :state="service"
         @submit="onFormSubmit"

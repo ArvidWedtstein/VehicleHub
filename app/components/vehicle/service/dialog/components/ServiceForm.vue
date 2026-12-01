@@ -16,7 +16,7 @@ const service = defineModel<Partial<ServiceSchema>>({ required: true });
 const serviceItems = defineModel<
   | TablesInsert<"VehicleServiceLogsItems">[]
   | TablesUpdate<"VehicleServiceLogsItems">[]
->("serviceItems", { required: true, default: [] });
+>("serviceItems", { required: true, default: () => [] });
 
 const serviceTypeOptions = [
   "Oil Change",
