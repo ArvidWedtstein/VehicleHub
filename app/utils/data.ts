@@ -349,23 +349,85 @@ type ExtractKey<T> =
       ? keyof T
       : never;
 
+type Getter<T> = (item: T) => number | null | undefined;
+
+type SumInput =
+  | readonly (number | { [key: string]: unknown })[]
+  | { [key: string]: unknown };
+
+type SumArgs<T> =
+  | readonly [input: SumInput, key?: PropertyKey] // was: string
+  | readonly [input: readonly T[], getter: Getter<T>];
+
+const hasGetter = <T>(
+  args: SumArgs<T>,
+): args is readonly [input: readonly T[], getter: Getter<T>] =>
+  typeof args[1] === "function";
+
+const isRecord = (value: unknown): value is Record<PropertyKey, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const sumNode = (node: unknown, key?: PropertyKey): number => {
+  if (typeof node === "number") {
+    return node;
+  }
+
+  if (Array.isArray(node)) {
+    return node.reduce<number>(
+      (acc, item: unknown) => acc + sumNode(item, key),
+      0,
+    );
+  }
+
+  if (isRecord(node)) {
+    if (key !== undefined && key in node) {
+      const value = node[key];
+      if (typeof value === "number") {
+        return value;
+      }
+    }
+
+    return Object.values(node).reduce<number>(
+      (acc, value) => acc + sumNode(value, key),
+      0,
+    );
+  }
+
+  return 0;
+};
+
 /**
  * Returns the sum of an array of numbers.
- *
- * @param {number[]} numbers - The array of numbers to sum.
+ * @param {number[]} input - The array of numbers to sum.
  * @returns {number} The sum of the numbers in the array.
- *
- * @example
- * sum([1, 2, 3, 4]); // 10
+ * @example sum([1, 2, 3, 4]); // 10
  */
-export const sum = <
+export function sum(input: readonly number[]): number;
+export function sum<T>(input: readonly T[], getter: Getter<T>): number;
+export function sum<
+  T extends
+    | readonly (number | { [key: string]: unknown })[]
+    | { [key: string]: unknown },
+>(input: T, key?: ExtractKey<T>): number;
+export function sum<T>(...args: SumArgs<T>): number {
+  if (hasGetter(args)) {
+    const [items, getter] = args;
+    return items.reduce<number>((acc, item) => acc + (getter(item) ?? 0), 0);
+  }
+
+  const [input, key] = args;
+  return sumNode(input, key);
+}
+/*
+export function sum<
   T extends
     | (number | { [key: string]: unknown })[]
     | { [key: string]: unknown },
 >(
   input: T,
   key?: ExtractKey<T>,
-): number => {
+): number {
+
   if (Array.isArray(input)) {
     return input.reduce((acc: number, item) => {
       if (typeof item === "number") {
@@ -414,3 +476,4 @@ export const sum = <
 
   return 0;
 };
+*/

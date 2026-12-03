@@ -31,6 +31,8 @@ const serviceTypeOptions = [
   "Transmission Fluid",
   "Coolant",
 ];
+
+const { currencies, pending: currenciesPending } = useCurrencies();
 </script>
 
 <template>
@@ -44,7 +46,7 @@ const serviceTypeOptions = [
       />
     </UFormField>
 
-    <UFormField class="sm:col-span-4" label="Type" name="type" required>
+    <UFormField class="sm:col-span-5" label="Type" name="type" required>
       <UInput
         type="text"
         v-model="service.type"
@@ -61,41 +63,38 @@ const serviceTypeOptions = [
       </datalist>
     </UFormField>
 
-    <UFormField class="sm:col-span-2" label="Currency" name="currency">
-      <USelect
-        v-model="service.currency"
-        :items="['NOK', 'EUR', 'GBP', 'USD', 'SEK', 'DDK']"
-        :tabindex="-1"
-        class="w-full"
-      />
-    </UFormField>
-
-    <UFormField class="sm:col-span-3" label="Provider" name="provider">
+    <UFormField class="sm:col-span-4" label="Provider" name="provider">
       <UInput type="text" v-model.trim="service.provider" class="w-full" />
     </UFormField>
 
-    <UFormField class="sm:col-span-3" label="Odometer Reading" name="mileage">
-      <UInput
-        type="number"
-        icon="mdi:gauge-empty"
+    <UFormField class="sm:col-span-2" label="Odometer" name="mileage">
+      <UInputNumber
         v-model="service.mileage"
         :min="0"
         class="w-full"
-      >
-        <template #trailing>
-          {{
-            formatNumber(0, {
-              style: "unit",
-              unit: mileage_unit || "kilometer",
-            }).replace("0", "")
-          }}
-        </template>
-      </UInput>
+        :formatOptions="{
+          style: 'unit',
+          unit: mileage_unit || 'kilometer',
+        }"
+      />
     </UFormField>
 
     <UFormField class="col-span-full" label="Notes" name="notes">
       <UTextarea v-model="service.notes" :rows="3" class="w-full" />
     </UFormField>
+
+    <USeparator class="sm:col-span-5" label="Cost" position="start" size="lg" />
+
+    <USelectMenu
+      name="currency"
+      v-model="service.currency"
+      :items="currencies"
+      labelKey="currency"
+      valueKey="currency"
+      :tabindex="-1"
+      class="w-full"
+      :loading="currenciesPending"
+    />
 
     <div class="col-span-full">
       <ItemsTable v-model="service" v-model:serviceItems="serviceItems" />

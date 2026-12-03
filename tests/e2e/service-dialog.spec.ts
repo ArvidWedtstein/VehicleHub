@@ -28,7 +28,7 @@ test.describe("Service Dialog", () => {
     }
   });
 
-  async function openServiceDialog(page: Page, testInfo: TestInfo) {
+  const openServiceDialog = async (page: Page, testInfo: TestInfo) => {
     page.on("pageerror", (err) => console.error("PAGE ERROR:", err));
     page.on("console", (msg) => {
       if (msg.type() === "error") console.error("CONSOLE ERROR:", msg.text());
@@ -42,7 +42,7 @@ test.describe("Service Dialog", () => {
     await expect(dialog).toBeVisible({ timeout: 15_000 });
 
     return dialog;
-  }
+  };
 
   test("shows validation errors on empty submit", async ({
     authenticatedPage: page,
