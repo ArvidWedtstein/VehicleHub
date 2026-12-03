@@ -91,7 +91,7 @@ export default defineNuxtConfig({
       saveRedirectToCookie: true,
     },
     cookieOptions: {
-      secure: process.env.NODE_ENV === "production",
+      secure: process.env.NODE_ENV === "production" && !process.env.CI,
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7, // 7 days

@@ -2,10 +2,6 @@
 import type { ButtonProps } from "@nuxt/ui";
 import type { Tables } from "~/types/supabase";
 
-const LazyVehicleExpenseDialog = defineAsyncComponent(
-  () => import("~/components/vehicle/expense/dialog/VehicleExpenseDialog.vue"),
-);
-
 useHead({
   title: "Expenses",
 });
@@ -67,9 +63,14 @@ const setSortKey = (key: keyof Tables<"VehicleExpenses">) => {
   sortControl.key = key;
 };
 
-const handleCreateExpense = () => {
-  vehicleExpenseDialog ??= overlay.create(LazyVehicleExpenseDialog);
-  vehicleExpenseDialog.open({ vehicleId });
+const handleCreateExpense = async () => {
+  if (!vehicleExpenseDialog) {
+    const { default: VehicleExpenseDialog } =
+      await import("~/components/vehicle/expense/dialog/VehicleExpenseDialog.vue");
+    vehicleExpenseDialog = overlay.create(VehicleExpenseDialog);
+  }
+
+  vehicleExpenseDialog.open({ vehicleId: vehicleId.value });
 };
 
 const handleFilterApply = async (

@@ -8,7 +8,7 @@ export const useExpenseForm = (
   expenseId?: TablesUpdate<"VehicleExpenses">["id"],
 ) => {
   const expense = ref<Partial<ExpenseSchema>>(
-    expenseFormSchema.parse({ vehicle_id: 0 }),
+    expenseFormSchema.parse({ vehicle_id: vehicleId }),
   );
 
   const {

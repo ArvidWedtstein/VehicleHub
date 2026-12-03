@@ -2,10 +2,6 @@
 import type { ButtonProps } from "@nuxt/ui";
 import type { Tables } from "~/types/supabase";
 
-const LazyVehicleServiceDialog = defineAsyncComponent(
-  () => import("~/components/vehicle/service/dialog/ServiceDialog.vue"),
-);
-
 useHead({
   title: "Services",
 });
@@ -123,7 +119,18 @@ const setSortKey = (key: keyof Tables<"vehicleservicelogs_with_items">) => {
 };
 
 const handleCreateService = async () => {
-  vehicleServiceDialog ??= overlay.create(LazyVehicleServiceDialog);
+  if (!vehicleId) {
+    console.error("Vehicle ID is not defined");
+    return;
+  }
+
+  if (!vehicleServiceDialog) {
+    const { default: VehicleServiceDialog } =
+      await import("~/components/vehicle/service/dialog/ServiceDialog.vue");
+    vehicleServiceDialog = overlay.create(VehicleServiceDialog);
+  }
+
+  console.log("Opening service dialog for vehicleId:", vehicleId.value);
   vehicleServiceDialog.open({ vehicleId: vehicleId.value });
 };
 

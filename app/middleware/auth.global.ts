@@ -5,11 +5,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (user.value) return;
 
   const supabase = useSupabaseClient();
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
+  const { data } = await supabase.auth.getUser();
 
-  if (!session?.user) {
+  if (!data?.user) {
     return navigateTo("/login");
   }
 });

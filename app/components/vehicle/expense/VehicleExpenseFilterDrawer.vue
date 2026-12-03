@@ -69,6 +69,7 @@ const applyFilters = async () => {
       icon="mdi:filter"
       variant="outline"
       color="secondary"
+      data-testid="filter-btn"
     />
 
     <template #body>

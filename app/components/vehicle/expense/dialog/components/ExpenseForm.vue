@@ -52,6 +52,7 @@ const maxToday = today(getLocalTimeZone());
           :min="0"
           :max="fuel_capacity || 10000"
           class="flex-1"
+          data-testid="amount"
           :step="0.1"
           :formatOptions="{
             style: 'unit',
@@ -86,6 +87,7 @@ const maxToday = today(getLocalTimeZone());
           :min="0"
           :disabled="expense.type === 'Electric'"
           class="flex-1"
+          data-testid="cost"
         />
       </UFieldGroup>
     </UFormField>
