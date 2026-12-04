@@ -3,7 +3,6 @@ import type {
   TablesAndViews,
   FilterSchema,
 } from "~/composables/filterBuilder/filterSchema";
-import type { Database } from "~/types/supabase";
 
 defineProps<{
   schema: FilterSchema<Table>;

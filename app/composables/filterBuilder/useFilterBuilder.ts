@@ -1,45 +1,22 @@
-import type { Database, Tables } from "~/types/supabase";
 import type { TablesAndViews, FilterSchema, FilterField } from "./filterSchema";
+import { CalendarDate } from "@internationalized/date";
+import { createFilterState, isFilterActive, rangeBounds } from "./filterState";
+
+const toQueryValue = (v: any) => (v instanceof CalendarDate ? v.toString() : v);
 
 export const useFilterBuilder = <Table extends keyof TablesAndViews>(
   schema: FilterSchema<Table>,
 ) => {
   type Row = TablesAndViews[Table]["Row"];
 
-  type C = FilterSchema<Table>[number]["column"];
-
-  type State = {
-    [K in C]: Row[K] | Row[K][] | null;
-  };
-
-  const getDefaultValue = (field: FilterField<Table>): State[C] => {
-    if (field.default !== undefined)
-      return structuredClone(field.default) as State[C];
-
-    switch (field.type) {
-      case "select":
-      case "multi-select":
-        return [] as State[C];
-      case "boolean":
-        return false as State[C];
-      case "range":
-      case "date-range":
-        return [null, null] as State[C];
-      default:
-        return null as State[C];
-    }
-  };
-
-  const filterState = reactive(
-    Object.fromEntries(schema.map((f) => [f.column, getDefaultValue(f)])),
-  );
+  const filterState = ref<Record<string, any>>(createFilterState(schema));
 
   const buildFilters = computed<FilterOption<Row>[]>(() => {
     const filters: FilterOption<Row>[] = [];
 
     for (const field of schema) {
-      const value = filterState[field.column as keyof typeof filterState];
-      if (value == null || value === "") continue;
+      const value = filterState.value[String(field.column)];
+      if (!isFilterActive(field, value)) continue;
 
       if (field.transform) {
         const result = field.transform(value);
@@ -50,33 +27,28 @@ export const useFilterBuilder = <Table extends keyof TablesAndViews>(
       switch (field.type) {
         case "range":
         case "date-range": {
-          const [min, max] = value as any[];
+          const [min, max] = value as unknown[];
+          const [lo, hi] = rangeBounds(field);
 
-          if (min != null)
+          // Skip a slider thumb that's still at its edge.
+          if (min != null && min !== lo)
             filters.push({
               column: field.column,
               operator: "gte",
-              value: min,
+              value: toQueryValue(min),
             });
 
-          if (max != null)
+          if (max != null && max !== hi)
             filters.push({
               column: field.column,
               operator: "lte",
-              value: max,
+              value: toQueryValue(max),
             });
-
           break;
         }
 
         case "multi-select":
-          if (Array.isArray(value) && value.length > 0) {
-            filters.push({
-              column: field.column,
-              operator: "in",
-              value,
-            });
-          }
+          filters.push({ column: field.column, operator: "in", value });
           break;
 
         case "text":
@@ -84,7 +56,7 @@ export const useFilterBuilder = <Table extends keyof TablesAndViews>(
           filters.push({
             column: field.column,
             operator: field.operator ?? "ilike",
-            value,
+            value: (value as string).trim(),
           });
           break;
 
@@ -92,7 +64,7 @@ export const useFilterBuilder = <Table extends keyof TablesAndViews>(
           filters.push({
             column: field.column,
             operator: field.operator ?? "eq",
-            value,
+            value: toQueryValue(value),
           });
       }
     }
@@ -100,21 +72,15 @@ export const useFilterBuilder = <Table extends keyof TablesAndViews>(
     return filters;
   });
 
+  const activeCount = computed(
+    () =>
+      schema.filter((f) =>
+        isFilterActive(f, filterState.value[String(f.column)]),
+      ).length,
+  );
+
   const resetFilters = () => {
-    for (const field of schema) {
-      if (field.column in filterState) {
-        console.log(
-          "reset ",
-          field,
-          filterState[field.column as keyof typeof filterState],
-          getDefaultValue(field),
-        );
-        filterState[field.column as keyof typeof filterState] =
-          getDefaultValue(field);
-      } else {
-        console.log("Not on ", field);
-      }
-    }
+    filterState.value = createFilterState(schema);
   };
 
   return { schema, filterState, buildFilters, resetFilters };

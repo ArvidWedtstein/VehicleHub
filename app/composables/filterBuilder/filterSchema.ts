@@ -45,6 +45,11 @@ export type FilterField<
   transform?: (value: unknown) => FilterOption<Row<T>>[] | null;
 
   inputType?: TP extends "range" ? "slider" | "input" : never;
+
+  /** Placeholder for text-like inputs */
+  placeholder?: string;
+  /** Set to false to start the accordion section collapsed */
+  defaultOpen?: boolean;
 };
 
 /**

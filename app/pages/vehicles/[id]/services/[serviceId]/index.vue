@@ -187,19 +187,19 @@ const addCalendarEvent = () => {
 const generateFileGridActions = (file: File) => {
   const fileGridActions: DropdownMenuItem[] = [
     {
-      type: "label",
+      type: "link",
       label: "Preview",
       icon: "mdi:file",
       onClick: () => handleFilePreview(file),
     },
     {
-      type: "label",
+      type: "link",
       label: "Download",
       icon: "mdi:download",
       onClick: () => handleFileDownload(file),
     },
     {
-      type: "label",
+      type: "link",
       label: "Delete",
       icon: "mdi:trash",
       color: "error",
