@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Tables, TablesUpdate } from "~/types/supabase";
+import type { Tables } from "~/types/supabase";
 import FilesForm from "./components/FilesForm.vue";
 import ServiceForm from "./components/ServiceForm.vue";
 import type { StepperItem } from "@nuxt/ui";
@@ -14,25 +14,8 @@ const emit = defineEmits<{
   close: [boolean];
 }>();
 
-const stepper = useTemplateRef("stepper");
-
-const activeStep = ref("service");
-const steps = ref<StepperItem[]>([
-  {
-    title: "Service",
-    slot: "service",
-    value: "service",
-  },
-  {
-    title: "Files",
-    icon: "mdi:files",
-    slot: "files",
-    value: "files",
-  },
-]);
-
 const {
-  serviceSchema,
+  serviceFormSchema,
   service,
   serviceFiles,
   serviceItems,
@@ -76,57 +59,37 @@ const onFormSubmit = async () => {
       <UForm
         id="vehicle-service-form"
         data-testid="vehicle-service-form"
-        :schema="serviceSchema"
+        :schema="serviceFormSchema"
         :state="service"
         @submit="onFormSubmit"
         loadingAuto
       >
-        <UStepper
-          ref="stepper"
-          class="my-2 w-full"
-          v-model="activeStep"
-          :items="steps"
+        <ServiceForm
+          v-model="service"
+          v-model:serviceItems="serviceItems"
+          :mileage_unit="vehicle?.mileage_unit || 'kilometer'"
         >
-          <template #service>
-            <ServiceForm
-              v-model="service"
-              v-model:serviceItems="serviceItems"
-              :mileage_unit="vehicle?.mileage_unit || 'kilometer'"
-            />
-          </template>
-          <template #files>
+          <div class="col-span-full">
             <FilesForm v-model="service" v-model:files="serviceFiles" />
-          </template>
-        </UStepper>
+          </div>
+        </ServiceForm>
       </UForm>
     </template>
 
     <template #footer>
       <UButton
-        leadingIcon="mdi:arrow-left"
-        label="Prev"
+        label="Cancel"
+        variant="subtle"
         color="neutral"
-        variant="outline"
-        :disabled="!stepper?.hasPrev"
-        @click="stepper?.prev()"
+        @click="emit('close', false)"
       />
 
       <UButton
-        trailingIcon="mdi:arrow-right"
-        label="Next"
-        color="neutral"
-        variant="outline"
-        :disabled="!stepper?.hasNext"
-        @click="stepper?.next()"
-      />
-
-      <UButton
-        :key="service.id"
         type="submit"
+        form="vehicle-service-form"
         :label="isEdit ? 'Save' : 'Create'"
         color="primary"
         :icon="isEdit ? 'mdi:content-save' : 'mdi:plus'"
-        form="serviceForm"
       />
     </template>
   </UModal>

@@ -16,6 +16,8 @@ withDefaults(defineProps<Props>(), {
 const expense = defineModel<Partial<ExpenseSchema>>({ required: true });
 
 const maxToday = today(getLocalTimeZone());
+
+const { currencies, pending: currenciesPending } = useCurrencies();
 </script>
 
 <template>
@@ -67,11 +69,15 @@ const maxToday = today(getLocalTimeZone());
     <UFormField label="Cost" name="cost" required class="sm:col-span-2">
       <UFieldGroup class="w-full">
         <USelectMenu
+          name="currency"
           v-model="expense.currency"
           :disabled="expense.type === 'Electric'"
-          :items="['NOK', 'EUR', 'GBP', 'USD', 'SEK', 'DDK']"
-          :tabIndex="-1"
+          :items="currencies"
+          labelKey="currency"
+          valueKey="currency"
+          :tabindex="-1"
           class="w-20"
+          :loading="currenciesPending"
         />
 
         <UInputNumber
@@ -92,7 +98,7 @@ const maxToday = today(getLocalTimeZone());
       </UFieldGroup>
     </UFormField>
 
-    <UFormField class="sm:col-span-2" label="Odometer Reading" name="mileage">
+    <UFormField class="sm:col-span-2" label="Odometer" name="mileage">
       <UInputNumber
         icon="mdi:gauge-empty"
         v-model="expense.mileage"
