@@ -213,7 +213,7 @@ const emptyServicesActions = computed<ButtonProps[]>(() => {
             }))
           "
         >
-          <UButton icon="mdi:sort" variant="outline" color="secondary">
+          <UButton icon="mdi:sort" variant="outline" color="neutral">
             <template #trailing>
               <UBadge
                 :label="

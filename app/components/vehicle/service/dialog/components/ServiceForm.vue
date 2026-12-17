@@ -2,6 +2,8 @@
 import type { TablesInsert, TablesUpdate } from "~/types/supabase";
 import ItemsTable from "./ItemsTable.vue";
 import type { ServiceSchema } from "../useServiceForm";
+import { isFieldRequired } from "#shared/schemas/utils.ts";
+import { serviceFormSchema } from "#shared/schemas/service.ts";
 
 type Props = {
   mileage_unit?: string;
@@ -37,7 +39,12 @@ const { currencies, pending: currenciesPending } = useCurrencies();
 
 <template>
   <div class="grid grid-cols-1 sm:grid-cols-6 gap-x-6 gap-y-4 flex-1">
-    <UFormField class="sm:col-span-full" label="Date" name="date" required>
+    <UFormField
+      class="sm:col-span-full"
+      label="Date"
+      name="date"
+      :required="isFieldRequired(serviceFormSchema, 'date')"
+    >
       <FormInputDateTime v-model="service.date" class="w-full hidden lg:flex" />
       <UInput
         type="datetime-local"
@@ -46,7 +53,12 @@ const { currencies, pending: currenciesPending } = useCurrencies();
       />
     </UFormField>
 
-    <UFormField class="sm:col-span-5" label="Type" name="type" required>
+    <UFormField
+      class="sm:col-span-6"
+      label="Type"
+      name="type"
+      :required="isFieldRequired(serviceFormSchema, 'type')"
+    >
       <UInput
         type="text"
         v-model="service.type"
@@ -63,11 +75,21 @@ const { currencies, pending: currenciesPending } = useCurrencies();
       </datalist>
     </UFormField>
 
-    <UFormField class="sm:col-span-4" label="Provider" name="provider">
+    <UFormField
+      class="sm:col-span-4"
+      label="Provider"
+      name="provider"
+      :required="isFieldRequired(serviceFormSchema, 'provider')"
+    >
       <UInput type="text" v-model.trim="service.provider" class="w-full" />
     </UFormField>
 
-    <UFormField class="sm:col-span-2" label="Odometer" name="mileage">
+    <UFormField
+      class="sm:col-span-2"
+      label="Odometer"
+      name="mileage"
+      :required="isFieldRequired(serviceFormSchema, 'mileage')"
+    >
       <UInputNumber
         v-model="service.mileage"
         :min="0"
@@ -79,7 +101,12 @@ const { currencies, pending: currenciesPending } = useCurrencies();
       />
     </UFormField>
 
-    <UFormField class="col-span-full" label="Notes" name="notes">
+    <UFormField
+      class="col-span-full"
+      label="Notes"
+      name="notes"
+      :required="isFieldRequired(serviceFormSchema, 'notes')"
+    >
       <UTextarea v-model="service.notes" :rows="3" class="w-full" />
     </UFormField>
 
@@ -99,5 +126,7 @@ const { currencies, pending: currenciesPending } = useCurrencies();
     <div class="col-span-full">
       <ItemsTable v-model="service" v-model:serviceItems="serviceItems" />
     </div>
+
+    <slot></slot>
   </div>
 </template>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { FilterSchema } from "~/composables/filterBuilder/filterSchema";
-import type { Tables } from "~/types/supabase";
 
 const open = ref(false);
 
@@ -73,7 +72,7 @@ const applyFilters = async () => {
     />
 
     <template #body>
-      <FilterForm :schema="schema" :filterState="filterState" />
+      <FilterPanel :schema="schema" v-model="filterState" />
     </template>
 
     <template #footer>

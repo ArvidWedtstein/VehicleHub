@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { FilterSchema } from "~/composables/filterBuilder/filterSchema";
+import { isFilterActive } from "~/composables/filterBuilder/filterState";
 
 const open = ref(false);
 
@@ -38,7 +39,15 @@ const { schema, filterState, buildFilters, resetFilters } =
 const applyFilters = async () => {
   console.log("filters", buildFilters.value);
   emit("applyFilters", buildFilters);
+
+  open.value = false;
 };
+
+const appliedCount = computed(
+  () =>
+    schema.filter((f) => isFilterActive(f, filterState.value[String(f.column)]))
+      .length,
+);
 </script>
 
 <template>
@@ -46,18 +55,24 @@ const applyFilters = async () => {
     v-model:open="open"
     direction="bottom"
     title="Filter"
+    description="Narrow the results. Changes apply when you select Apply."
     inset
     handleOnly
   >
-    <UButton
-      label="Filter"
-      icon="mdi:filter"
-      variant="outline"
-      color="secondary"
-    />
+    <slot name="trigger" :applied-count="appliedCount">
+      <UChip :text="appliedCount" :show="appliedCount > 0" size="3xl">
+        <UButton
+          label="Filters"
+          icon="mdi:filter-variant"
+          color="neutral"
+          variant="outline"
+        />
+      </UChip>
+    </slot>
 
     <template #body>
-      <FilterForm class="m-0" :schema="schema" :filterState="filterState" />
+      <!-- <FilterForm class="m-0" :schema="schema" :filterState="filterState" /> -->
+      <FilterPanel :schema="schema" v-model="filterState" />
     </template>
     <template #footer>
       <div class="flex gap-2">

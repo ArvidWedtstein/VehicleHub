@@ -1,48 +1,24 @@
 import type { Tables, TablesInsert, TablesUpdate } from "~/types/supabase";
+import {
+  serviceFormSchema,
+  serviceItemFormSchema,
+} from "#shared/schemas/service";
 
 import z from "zod";
 import {
   deleteVehicleDocument,
   uploadVehicleDocument,
 } from "~/composables/vehicle/useVehicleDocuments";
-import { nullish } from "#shared/schemas/utils";
 
-const serviceItemSchema = z.object({
-  id: z.number().positive().optional(),
-  service_log_id: z.number().positive().optional(),
-  description: z.string().optional(),
-  quantity: z
-    .number({ error: "Quantity is required" })
-    .min(0, "Amount cannot be less than 0")
-    .default(1),
-  cost: z.number({ error: "Cost is required" }).positive().default(0),
-});
-
-const serviceSchema = z.object({
-  id: z.number().positive().optional(),
-  vehicle_id: z.number().positive(),
-  // date: z.iso.datetime().default(() => convertToDatetimeLocal()),
-  date: z.string().default(convertToDatetimeLocal()),
-  type: z.string().nonempty().default(""),
-  provider: nullish(z.string()),
-  mileage: nullish(z.number().positive()),
-  currency: z.currencyCode().default("NOK"),
-  notes: nullish(z.string()),
-});
-
-export type ServiceSchema = z.output<typeof serviceSchema>;
-
-export type ServiceItemSchema = z.output<typeof serviceItemSchema>;
+export type ServiceSchema = z.output<typeof serviceFormSchema>;
+export type ServiceItemSchema = z.output<typeof serviceItemFormSchema>;
 
 export const useServiceForm = (
   vehicleId: Tables<"VehicleServiceLogs">["vehicle_id"],
   serviceId?: TablesUpdate<"VehicleServiceLogs">["id"],
 ) => {
   const service = ref<ServiceSchema>(
-    serviceSchema.parse({
-      notes: null,
-      mileage: null,
-      provider: null,
+    serviceFormSchema.parse({
       vehicle_id: vehicleId,
     }),
   );
@@ -76,18 +52,11 @@ export const useServiceForm = (
         vehicleId,
         serviceId,
       );
-      console.log(
-        "edit",
-        editService.value,
-        convertToDatetimeLocal(editService.value?.date),
-      );
 
-      service.value = serviceSchema.parse({
+      service.value = serviceFormSchema.parse({
         ...editService.value,
         date: convertToDatetimeLocal(editService.value?.date),
       });
-
-      console.log("edit", service.value);
 
       // TODO: remove
       const files =
@@ -122,12 +91,10 @@ export const useServiceForm = (
 
     const lastMileage = data[0]?.mileage;
 
-    service.value = serviceSchema.parse({
+    service.value = serviceFormSchema.parse({
       vehicle_id: vehicleId,
       mileage: lastMileage,
     });
-
-    console.log(service.value);
 
     originalServiceItemIds.value = [];
     serviceItems.value = [];
@@ -220,7 +187,7 @@ export const useServiceForm = (
     serviceItems,
     isEdit,
     vehicle,
-    serviceSchema,
+    serviceFormSchema,
     save,
     initialize,
   };

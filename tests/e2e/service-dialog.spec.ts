@@ -51,8 +51,8 @@ test.describe("Service Dialog", () => {
 
     await dialog.getByRole("button", { name: "Create" }).click();
 
-    await expect(dialog.getByText("Cost is required")).toBeVisible();
-    // Dialog must stay open so the user can correct the form.
+    await expect(dialog.getByText("Type is required")).toBeVisible();
+
     await expect(dialog).toBeVisible();
   });
 
@@ -60,11 +60,11 @@ test.describe("Service Dialog", () => {
     const dialog = await openServiceDialog(page, testInfo);
     await expect(dialog.getByTestId("vehicle-service-form")).toBeVisible();
 
-    const amountTestData = 50;
-    const amount = dialog.getByTestId("amount");
-    await expect(amount).toBeEditable();
-    await amount.fill(amountTestData.toString());
-    await amount.blur();
+    const providerTestData = "Test Provider";
+    const provider = dialog.getByLabel("Provider");
+    await expect(provider).toBeEditable();
+    await provider.fill(providerTestData.toString());
+    await provider.blur();
 
     const cost = dialog.getByTestId("cost");
     await expect(cost).toBeEditable();
@@ -95,11 +95,10 @@ test.describe("Service Dialog", () => {
       id: expect.any(Number),
       vehicle_id: TEST_VEHICLE_ID,
       cost: serviceCost,
-      unit: "liter",
       currency: expect.any(String),
       date: expect.any(String),
       mileage: expect.any(Number),
-      amount: amountTestData,
+      provider: providerTestData,
       notes: notesTestData,
     });
 
